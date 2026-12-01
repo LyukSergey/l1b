@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 440" width="860" height="440" font-family="sans-serif">
+  <rect x="0" y="0" width="860" height="440" fill="#f8fafc"/>
+  <text x="430" y="32" text-anchor="middle" font-size="19" font-weight="700" fill="#334155">Проблема N+1 і як її прибрати (самостійна робота)</text>
+
+  <defs>
+    <marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#94a3b8"/>
+    </marker>
+    <marker id="ab" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#2563eb"/>
+    </marker>
+  </defs>
+
+  <!-- LEFT: problem -->
+  <rect x="30" y="58" width="390" height="340" rx="12" fill="#fff" stroke="#f87171" stroke-width="1.6"/>
+  <text x="225" y="84" text-anchor="middle" font-size="15" font-weight="700" fill="#b91c1c">БУЛО: N+1 запитів</text>
+
+  <rect x="60" y="100" width="330" height="40" rx="8" fill="#eff6ff" stroke="#334155" stroke-width="1.3"/>
+  <text x="225" y="118" text-anchor="middle" font-size="12.5" font-weight="700" fill="#334155">1-й запит: список записів</text>
+  <text x="225" y="134" text-anchor="middle" font-size="11.5" fill="#64748b" font-family="monospace">SELECT * FROM books ...</text>
+
+  <line x1="225" y1="140" x2="225" y2="166" stroke="#94a3b8" stroke-width="1.8" marker-end="url(#ar)"/>
+
+  <rect x="60" y="166" width="330" height="36" rx="8" fill="#fff" stroke="#f87171" stroke-width="1.2"/>
+  <text x="225" y="189" text-anchor="middle" font-size="12" fill="#334155" font-family="monospace">SELECT * FROM authors WHERE id=1</text>
+  <rect x="60" y="208" width="330" height="36" rx="8" fill="#fff" stroke="#f87171" stroke-width="1.2"/>
+  <text x="225" y="231" text-anchor="middle" font-size="12" fill="#334155" font-family="monospace">SELECT * FROM authors WHERE id=2</text>
+  <rect x="60" y="250" width="330" height="36" rx="8" fill="#fff" stroke="#f87171" stroke-width="1.2"/>
+  <text x="225" y="273" text-anchor="middle" font-size="12" fill="#334155" font-family="monospace">SELECT * FROM authors WHERE id=3</text>
+  <text x="225" y="306" text-anchor="middle" font-size="13" fill="#b91c1c">… по одному на КОЖЕН запис (N штук)</text>
+
+  <text x="225" y="340" text-anchor="middle" font-size="12.5" fill="#64748b">Причина: ліниве (LAZY) завантаження зв'язку</text>
+  <text x="225" y="358" text-anchor="middle" font-size="12.5" fill="#64748b">підвантажується окремим запитом для кожного рядка.</text>
+  <text x="225" y="380" text-anchor="middle" font-size="12.5" font-weight="700" fill="#b91c1c">Разом: 1 + N запитів до БД</text>
+
+  <!-- RIGHT: fixed -->
+  <rect x="440" y="58" width="390" height="340" rx="12" fill="#fff" stroke="#22c55e" stroke-width="1.6"/>
+  <text x="635" y="84" text-anchor="middle" font-size="15" font-weight="700" fill="#15803d">СТАЛО: один запит</text>
+
+  <rect x="470" y="104" width="330" height="60" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.3"/>
+  <text x="635" y="126" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2563eb">fetch join / @EntityGraph</text>
+  <text x="635" y="146" text-anchor="middle" font-size="11.5" fill="#64748b" font-family="monospace">@EntityGraph(attributePaths="author")</text>
+  <text x="635" y="160" text-anchor="middle" font-size="11.5" fill="#64748b">Page&lt;Book&gt; findAll(Pageable p);</text>
+
+  <line x1="635" y1="164" x2="635" y2="192" stroke="#2563eb" stroke-width="1.8" marker-end="url(#ab)"/>
+
+  <rect x="470" y="192" width="330" height="66" rx="8" fill="#2563eb"/>
+  <text x="635" y="216" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ffffff">1 запит із JOIN</text>
+  <text x="635" y="236" text-anchor="middle" font-size="11.5" fill="#dbeafe" font-family="monospace">SELECT b.*, a.* FROM books b</text>
+  <text x="635" y="251" text-anchor="middle" font-size="11.5" fill="#dbeafe" font-family="monospace">JOIN authors a ON ...</text>
+
+  <text x="635" y="288" text-anchor="middle" font-size="12.5" fill="#64748b">Зв'язок підвантажується РАЗОМ зі списком —</text>
+  <text x="635" y="306" text-anchor="middle" font-size="12.5" fill="#64748b">додаткові запити не потрібні.</text>
+  <text x="635" y="340" text-anchor="middle" font-size="12.5" fill="#64748b">Перевірка: у логах SQL (show-sql / p6spy)</text>
+  <text x="635" y="358" text-anchor="middle" font-size="12.5" fill="#64748b">замість N+1 рядків — один SELECT.</text>
+  <text x="635" y="380" text-anchor="middle" font-size="12.5" font-weight="700" fill="#15803d">Разом: 1 запит до БД</text>
+</svg>

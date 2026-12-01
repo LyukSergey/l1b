@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 470" width="860" height="470" font-family="sans-serif">
+  <rect x="0" y="0" width="860" height="470" fill="#f8fafc"/>
+  <text x="430" y="32" text-anchor="middle" font-size="19" font-weight="700" fill="#334155">Повнотекстовий пошук: що студент має отримати</text>
+  <text x="430" y="54" text-anchor="middle" font-size="13" fill="#64748b">ліворуч — індексування (раз); праворуч — запит користувача</text>
+
+  <defs>
+    <marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#2563eb"/>
+    </marker>
+    <marker id="ac" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#0ea5e9"/>
+    </marker>
+  </defs>
+
+  <!-- LEFT column: indexing -->
+  <rect x="40" y="82" width="340" height="40" rx="8" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+  <text x="210" y="100" text-anchor="middle" font-size="13" font-weight="700" fill="#334155">Крок 1. Текст запису (назва + опис)</text>
+  <text x="210" y="116" text-anchor="middle" font-size="12" fill="#64748b">«Збірка поезій Лесі Українки»</text>
+  <line x1="210" y1="122" x2="210" y2="150" stroke="#2563eb" stroke-width="2" marker-end="url(#a)"/>
+
+  <rect x="40" y="150" width="340" height="52" rx="8" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+  <text x="210" y="170" text-anchor="middle" font-size="13" font-weight="700" fill="#334155">Крок 2. to_tsvector('simple', ...)</text>
+  <text x="210" y="190" text-anchor="middle" font-size="12" fill="#64748b" font-family="monospace">'збірк' 'поезій' 'лес' 'українк'</text>
+  <line x1="210" y1="202" x2="210" y2="230" stroke="#2563eb" stroke-width="2" marker-end="url(#a)"/>
+
+  <rect x="40" y="230" width="340" height="52" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="210" y="250" text-anchor="middle" font-size="13" font-weight="700" fill="#2563eb">Крок 3. стовпець search_vector (tsvector)</text>
+  <text x="210" y="270" text-anchor="middle" font-size="12" fill="#64748b">оновлює тригер при INSERT/UPDATE</text>
+  <line x1="210" y1="282" x2="210" y2="310" stroke="#2563eb" stroke-width="2" marker-end="url(#a)"/>
+
+  <rect x="40" y="310" width="340" height="52" rx="8" fill="#2563eb"/>
+  <text x="210" y="330" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">Крок 4. GIN-індекс</text>
+  <text x="210" y="350" text-anchor="middle" font-size="12" fill="#dbeafe">слово → список записів (інвертований)</text>
+
+  <!-- RIGHT column: query -->
+  <rect x="480" y="82" width="340" height="40" rx="8" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+  <text x="650" y="100" text-anchor="middle" font-size="13" font-weight="700" fill="#334155">Крок 5. Запит користувача</text>
+  <text x="650" y="116" text-anchor="middle" font-size="12" fill="#64748b" font-family="monospace">?q=поезії українки</text>
+  <line x1="650" y1="122" x2="650" y2="150" stroke="#0ea5e9" stroke-width="2" marker-end="url(#ac)"/>
+
+  <rect x="480" y="150" width="340" height="52" rx="8" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+  <text x="650" y="170" text-anchor="middle" font-size="13" font-weight="700" fill="#334155">Крок 6. plainto_tsquery('simple', :q)</text>
+  <text x="650" y="190" text-anchor="middle" font-size="12" fill="#64748b" font-family="monospace">'поезій' &amp; 'українк'</text>
+  <line x1="650" y1="202" x2="650" y2="230" stroke="#0ea5e9" stroke-width="2" marker-end="url(#ac)"/>
+
+  <rect x="480" y="230" width="340" height="52" rx="8" fill="#e0f2fe" stroke="#0ea5e9" stroke-width="1.5"/>
+  <text x="650" y="250" text-anchor="middle" font-size="13" font-weight="700" fill="#0369a1">Крок 7. оператор @@ (збіг)</text>
+  <text x="650" y="270" text-anchor="middle" font-size="12" fill="#64748b">search_vector @@ tsquery → true/false</text>
+  <line x1="650" y1="282" x2="650" y2="310" stroke="#0ea5e9" stroke-width="2" marker-end="url(#ac)"/>
+
+  <rect x="480" y="310" width="340" height="52" rx="8" fill="#e0f2fe" stroke="#0ea5e9" stroke-width="1.5"/>
+  <text x="650" y="330" text-anchor="middle" font-size="13" font-weight="700" fill="#0369a1">Крок 8. ts_rank → ORDER BY DESC</text>
+  <text x="650" y="350" text-anchor="middle" font-size="12" fill="#64748b">найрелевантніші записи — першими</text>
+
+  <!-- meeting at GIN -->
+  <line x1="480" y1="336" x2="384" y2="336" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 4"/>
+  <text x="432" y="330" text-anchor="middle" font-size="11" fill="#64748b">через</text>
+  <text x="432" y="344" text-anchor="middle" font-size="11" fill="#64748b">індекс</text>
+
+  <!-- footer note -->
+  <rect x="120" y="398" width="620" height="48" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+  <text x="430" y="419" text-anchor="middle" font-size="12.5" fill="#334155">Пошук іде ЗА СЛОВАМИ (та їх коренями), а не підрядком: «поезії» знайде «поезій»,</text>
+  <text x="430" y="437" text-anchor="middle" font-size="12.5" fill="#334155">кілька слів у запиті звужують результат (логічне І), результат ранжовано за релевантністю.</text>
+</svg>
