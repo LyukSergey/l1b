@@ -3,6 +3,7 @@ package com.ua.amazonua.service;
 import com.ua.amazonua.domain.Product;
 import com.ua.amazonua.exception.ProductNotFoundException;
 import com.ua.amazonua.repository.ProductRepository;
+import com.ua.amazonua.service.embedding.EmbeddingService;
 import com.ua.amazonua.service.mapper.ProductMapper;
 import com.ua.amazonua.web.dto.PageDto;
 import com.ua.amazonua.web.dto.ProductCardDto;
@@ -36,10 +37,13 @@ public class ProductServiceImpl implements ProductService {
 
     private final ProductRepository repository;
     private final ProductMapper mapper;
+    private final EmbeddingService embeddingService;
 
-    public ProductServiceImpl(ProductRepository repository, ProductMapper mapper) {
+    public ProductServiceImpl(ProductRepository repository, ProductMapper mapper,
+                              EmbeddingService embeddingService) {
         this.repository = repository;
         this.mapper = mapper;
+        this.embeddingService = embeddingService;
     }
 
     @Override
@@ -64,6 +68,28 @@ public class ProductServiceImpl implements ProductService {
             return List.of();   // порожній запит — порожній результат
         }
         return repository.searchFullText(q).stream()
+                .map(mapper::toCard)
+                .toList();
+    }
+
+    /** Скільки найсхожіших товарів показувати у векторному пошуку. */
+    private static final int VECTOR_SEARCH_LIMIT = 8;
+    /**
+     * Поріг L2-відстані: товари, далі за який, у результат не потрапляють (щоб не показувати
+     * зовсім несхожі). Ембединги нормалізовані, тож відстань у діапазоні [0, 2]; ~1.2 відсікає
+     * явно несхоже, лишаючи близьке за словами/змістом.
+     */
+    private static final double VECTOR_MAX_DISTANCE = 1.2;
+
+    @Override
+    public List<ProductCardDto> searchSemantic(String q) {
+        if (q == null || q.isBlank()) {
+            return List.of();
+        }
+        // запит → вектор (той самий EmbeddingService, що й для товарів) → найближчі у pgvector,
+        // але лише ближчі за поріг і не більше ліміту
+        String queryVector = embeddingService.toVectorLiteral(embeddingService.embed(q));
+        return repository.searchByVector(queryVector, VECTOR_MAX_DISTANCE, VECTOR_SEARCH_LIMIT).stream()
                 .map(mapper::toCard)
                 .toList();
     }
@@ -127,6 +153,7 @@ public class ProductServiceImpl implements ProductService {
         Product product = mapper.toDomain(request);
         product.setId(null);                 // id призначить репозиторій
         Product saved = repository.save(product);
+        storeEmbedding(saved);               // порахувати й зберегти ембединг (pgvector)
         return mapper.toDetail(saved);
     }
 
@@ -139,7 +166,19 @@ public class ProductServiceImpl implements ProductService {
         Product product = mapper.toDomain(request);
         product.setId(id);                   // зберігаємо той самий id
         Product saved = repository.save(product);
+        storeEmbedding(saved);               // перерахувати ембединг під оновлені name/description
         return mapper.toDetail(saved);
+    }
+
+    /**
+     * Рахує ембединг товару (з name + description) і зберігає у стовпець embedding (pgvector).
+     * Текст той самий, що й для FTS, — щоб обидва пошуки спиралися на назву й опис.
+     */
+    private void storeEmbedding(Product product) {
+        String text = (product.getName() == null ? "" : product.getName()) + " "
+                + (product.getDescription() == null ? "" : product.getDescription());
+        float[] vector = embeddingService.embed(text);
+        repository.updateEmbedding(product.getId(), embeddingService.toVectorLiteral(vector));
     }
 
     @Override

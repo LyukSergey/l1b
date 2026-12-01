@@ -43,6 +43,12 @@ public interface ProductService {
      */
     List<ProductCardDto> searchFullText(String q);
 
+    /**
+     * Заняття 2/4: ВЕКТОРНИЙ (семантичний) пошук — найсхожіші за ЗМІСТОМ товари (pgvector).
+     * Запит перетворюється на вектор, і БД знаходить найближчі ембединги товарів.
+     */
+    List<ProductCardDto> searchSemantic(String q);
+
     /** Список унікальних категорій (для випадаючого списку фільтра). */
     List<String> findCategories();
 

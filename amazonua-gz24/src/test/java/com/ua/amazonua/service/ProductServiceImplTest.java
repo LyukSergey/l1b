@@ -4,6 +4,7 @@ import com.ua.amazonua.domain.Characteristic;
 import com.ua.amazonua.domain.Product;
 import com.ua.amazonua.exception.ProductNotFoundException;
 import com.ua.amazonua.repository.ProductRepository;
+import com.ua.amazonua.service.embedding.HashingEmbeddingService;
 import com.ua.amazonua.service.mapper.ProductMapper;
 import com.ua.amazonua.web.dto.ProductCardDto;
 import com.ua.amazonua.web.dto.ProductDetailDto;
@@ -29,7 +30,9 @@ class ProductServiceImplTest {
 
     private final ProductRepository repository = mock(ProductRepository.class);
     private final ProductMapper mapper = new ProductMapper();
-    private final ProductService service = new ProductServiceImpl(repository, mapper);
+    // EmbeddingService справжній (чистий, без залежностей) — ембединг рахується, але repository замокано
+    private final ProductService service =
+            new ProductServiceImpl(repository, mapper, new HashingEmbeddingService());
 
     private Product sampleProduct() {
         return new Product(

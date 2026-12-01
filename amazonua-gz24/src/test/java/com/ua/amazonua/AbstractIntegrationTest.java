@@ -4,6 +4,7 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.containers.MongoDBContainer;
 import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.utility.DockerImageName;
 
 /**
  * Базовий клас для інтеграційних тестів (@SpringBootTest) із реальними PostgreSQL і MongoDB.
@@ -21,8 +22,12 @@ import org.testcontainers.containers.PostgreSQLContainer;
  */
 public abstract class AbstractIntegrationTest {
 
+    // Заняття 2/4: образ із розширенням pgvector. asCompatibleSubstituteFor каже Testcontainers,
+    // що це сумісний замінник офіційного postgres-образу (інакше він не впізнає образ як Postgres).
     static final PostgreSQLContainer<?> POSTGRES =
-            new PostgreSQLContainer<>("postgres:16-alpine");
+            new PostgreSQLContainer<>(
+                    DockerImageName.parse("pgvector/pgvector:pg16")
+                            .asCompatibleSubstituteFor("postgres"));
 
     static final MongoDBContainer MONGO =
             new MongoDBContainer("mongo:7");

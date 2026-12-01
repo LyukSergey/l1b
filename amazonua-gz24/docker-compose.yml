@@ -4,7 +4,9 @@
 # Скинути:  docker compose down -v         (видалити томи разом із даними)
 services:
   postgres:
-    image: postgres:16-alpine
+    # Заняття 2/4: образ із розширенням pgvector (для векторного пошуку).
+    # Звичайний postgres:16 не містить extension vector — тому беремо офіційний pgvector-образ.
+    image: pgvector/pgvector:pg16
     container_name: amazonua-postgres
     environment:
       POSTGRES_DB: amazonua

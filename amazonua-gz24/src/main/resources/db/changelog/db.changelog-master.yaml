@@ -25,3 +25,5 @@ databaseChangeLog:
       file: db/changelog/changes/007-sync-images-with-category.yaml
   - include:
       file: db/changelog/changes/008-fts-search-vector.yaml
+  - include:
+      file: db/changelog/changes/009-pgvector-embedding.yaml

@@ -165,6 +165,23 @@ class ProductApiIntegrationTest extends AbstractIntegrationTest {
     }
 
     @Test
+    void vectorSearch_returnsNearestAndFiltersFarOnes() throws Exception {
+        // Векторний режим (pgvector): embedding рахується при створенні товару.
+        // Навчальний ембединг детермінований: тексти зі СПІЛЬНИМИ словами ближчі.
+        givenProduct("Навушники бездротові преміум", "Аудіо");   // спільні слова із запитом → близько
+        givenProduct("Монітор великий", "Монітори");             // жодного спільного слова → далеко
+
+        // запит зі словами першого товару → він у результаті; далекий «Монітор» відсікає поріг
+        mockMvc.perform(get("/api/products/search")
+                        .param("q", "навушники бездротові")
+                        .param("mode", "vector"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].name").value("Навушники бездротові преміум"))
+                // поріг відсікає зовсім несхоже — монітора в результаті немає
+                .andExpect(jsonPath("$[?(@.name == 'Монітор великий')]").isEmpty());
+    }
+
+    @Test
     void getAll_whenEmpty_returnsEmptyList() throws Exception {
         // нічого не створюємо — старт порожній, тож перелік порожній
         mockMvc.perform(get("/api/products"))

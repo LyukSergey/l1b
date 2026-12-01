@@ -46,6 +46,23 @@ public interface ProductRepository {
      */
     List<Product> searchFullText(String q);
 
+    /**
+     * Заняття 2/4: ВЕКТОРНИЙ пошук (pgvector) — найближчі товари за змістом до заданого
+     * вектора. vectorLiteral — рядок формату "[0.1,-0.3,...]" (ембединг запиту). Повертає
+     * товари у порядку зростання відстані (спершу найсхожіші), лише ті, що ближче за
+     * maxDistance (поріг відсікає зовсім несхожі), і не більше limit.
+     */
+    List<Product> searchByVector(String vectorLiteral, double maxDistance, int limit);
+
+    /**
+     * Заняття 2/4: зберегти ембединг товару (стовпець embedding типу vector).
+     * vectorLiteral — "[...]"; викликається після збереження товару.
+     */
+    void updateEmbedding(Long id, String vectorLiteral);
+
+    /** Заняття 2/4: товари без ембединга — для первинного заповнення при старті. */
+    List<Product> findWithoutEmbedding();
+
     /** Унікальні категорії (для випадаючого списку фільтра на UI). */
     List<String> findCategories();
 

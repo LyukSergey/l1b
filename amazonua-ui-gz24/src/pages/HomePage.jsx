@@ -29,6 +29,7 @@ export default function HomePage() {
   const [categories, setCategories] = useState([])
   const [searchInput, setSearchInput] = useState('')
   const [query, setQuery] = useState('')          // застосований текст пошуку ('' = показуємо плашки)
+  const [mode, setMode] = useState('fts')         // 'fts' (за словами) | 'vector' (за змістом)
   const [results, setResults] = useState([])
   const [error, setError] = useState(null)
   const [modal, setModal] = useState(false)
@@ -40,11 +41,11 @@ export default function HomePage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  // пошук: повнотекстовий (FTS) — за словами й релевантністю, не LIKE
-  const runSearch = (q) => {
+  // пошук у вибраному режимі: 'fts' — за словами (tsvector); 'vector' — за змістом (pgvector)
+  const runSearch = (q, searchMode = mode) => {
     setQuery(q)
     if (!q) { setResults([]); return }
-    searchProducts(q)
+    searchProducts(q, searchMode)
       .then(setResults)
       .catch((e) => setError(e.message))
   }
@@ -59,6 +60,12 @@ export default function HomePage() {
     runSearch(value.trim())   // живий пошук під час набору
   }
 
+  // перемикання режиму — одразу перезапускаємо поточний пошук у новому режимі
+  const switchMode = (newMode) => {
+    setMode(newMode)
+    if (query) runSearch(query, newMode)
+  }
+
   const searching = query.length > 0
 
   return (
@@ -68,18 +75,35 @@ export default function HomePage() {
         <button className="add-button" onClick={() => setModal(true)} title="Додати товар">+</button>
       </header>
 
-      <form className="search-form home-search" onSubmit={onSearchSubmit}>
-        <input className="search-input" placeholder="Пошук за назвою…"
-               value={searchInput} onChange={(e) => onSearchChange(e.target.value)} />
-        <button type="submit" className="btn-primary">Знайти</button>
-      </form>
+      <div className="search-row">
+        <form className="search-form home-search" onSubmit={onSearchSubmit}>
+          <input className="search-input" placeholder="Пошук за назвою…"
+                 value={searchInput} onChange={(e) => onSearchChange(e.target.value)} />
+          <button type="submit" className="btn-primary">Знайти</button>
+        </form>
+
+        {/* перемикач режиму пошуку: слова (FTS) / за змістом (pgvector) */}
+        <div className="search-mode" role="tablist" aria-label="Режим пошуку">
+          <button type="button" className={'mode-btn' + (mode === 'fts' ? ' mode-on' : '')}
+                  onClick={() => switchMode('fts')} title="Повнотекстовий пошук за словами">
+            слова (FTS)
+          </button>
+          <button type="button" className={'mode-btn' + (mode === 'vector' ? ' mode-on' : '')}
+                  onClick={() => switchMode('vector')} title="Векторний пошук за змістом (pgvector)">
+            за змістом (pgvector)
+          </button>
+        </div>
+      </div>
 
       {error && <p className="error">{error}</p>}
 
       {searching ? (
         // режим пошуку: одразу картки знайдених товарів
         <>
-          <h2 className="section-title">Результати пошуку: «{query}»</h2>
+          <h2 className="section-title">
+            Результати пошуку: «{query}»
+            <span className="search-mode-tag">{mode === 'vector' ? 'за змістом' : 'за словами'}</span>
+          </h2>
           <ProductGrid products={results} />
         </>
       ) : (

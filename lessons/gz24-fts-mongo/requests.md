@@ -33,6 +33,31 @@ docker exec -it amazonua-postgres psql -U amazonua -d amazonua \
 
 ---
 
+## 1a. Векторний пошук (pgvector) — режим `mode=vector`
+
+```bash
+# пошук за ЗМІСТОМ (найближчі ембединги) замість слів
+curl "http://localhost:8080/api/products/search?q=навушники&mode=vector"
+
+# той самий ендпоінт, явно режим слів (за замовчуванням)
+curl "http://localhost:8080/api/products/search?q=навушники&mode=fts"
+```
+
+Перевірити ембединги напряму в БД:
+```bash
+docker exec -it amazonua-postgres psql -U amazonua -d amazonua \
+  -c "SELECT id, name, (embedding IS NOT NULL) AS has_embedding FROM products LIMIT 5;"
+
+# 3 найсхожіші до товару id=1 за L2-відстанню (<->)
+docker exec -it amazonua-postgres psql -U amazonua -d amazonua -c \
+"SELECT id, name FROM products
+ WHERE embedding IS NOT NULL
+ ORDER BY embedding <-> (SELECT embedding FROM products WHERE id = 1)
+ LIMIT 3;"
+```
+
+---
+
 ## 2. Відгуки на товар (MongoDB)
 
 ```bash

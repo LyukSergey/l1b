@@ -84,12 +84,17 @@ public class ProductController {
     }
 
     /**
-     * Заняття 2/4: ПОВНОТЕКСТОВИЙ пошук за назвою/описом із ранжуванням за релевантністю
-     * (PostgreSQL FTS). Маршрут оголошено перед {@code /{id}} (сталий сегмент раніше за змінну).
+     * Заняття 2/4: пошук товарів із перемиканням РЕЖИМУ:
+     *   ?mode=fts     (за замовчуванням) — повнотекстовий пошук за СЛОВАМИ (tsvector);
+     *   ?mode=vector  — векторний пошук за ЗМІСТОМ (pgvector, оператор {@code <->}).
+     * Маршрут оголошено перед {@code /{id}} (сталий сегмент раніше за змінну).
      */
     @GetMapping("/search")
-    public List<ProductCardDto> search(@RequestParam String q) {
-        return productService.searchFullText(q);
+    public List<ProductCardDto> search(@RequestParam String q,
+                                       @RequestParam(defaultValue = "fts") String mode) {
+        return "vector".equalsIgnoreCase(mode)
+                ? productService.searchSemantic(q)
+                : productService.searchFullText(q);
     }
 
     /**

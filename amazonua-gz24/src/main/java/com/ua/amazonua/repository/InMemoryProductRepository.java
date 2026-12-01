@@ -84,6 +84,22 @@ public class InMemoryProductRepository implements ProductRepository {
     }
 
     @Override
+    public List<Product> searchByVector(String vectorLiteral, double maxDistance, int limit) {
+        // Векторний пошук (pgvector) працює лише на PostgreSQL. У пам'яті — порожньо.
+        return List.of();
+    }
+
+    @Override
+    public void updateEmbedding(Long id, String vectorLiteral) {
+        // у пам'яті ембединги не зберігаємо — no-op
+    }
+
+    @Override
+    public List<Product> findWithoutEmbedding() {
+        return List.of();   // у пам'яті ембедингів немає
+    }
+
+    @Override
     public List<String> findCategories() {
         return storage.values().stream()
                 .map(Product::getCategory)

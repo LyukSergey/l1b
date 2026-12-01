@@ -65,6 +65,21 @@ public class JpaProductRepositoryAdapter implements ProductRepository {
     }
 
     @Override
+    public List<Product> searchByVector(String vectorLiteral, double maxDistance, int limit) {
+        return jpa.searchByVector(vectorLiteral, maxDistance, limit);
+    }
+
+    @Override
+    public void updateEmbedding(Long id, String vectorLiteral) {
+        jpa.updateEmbedding(id, vectorLiteral);
+    }
+
+    @Override
+    public List<Product> findWithoutEmbedding() {
+        return jpa.findWithoutEmbedding();
+    }
+
+    @Override
     public List<String> findCategories() {
         return jpa.findDistinctCategories();
     }

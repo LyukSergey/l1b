@@ -47,9 +47,12 @@ export async function fetchProduct(id) {
   return res.json()
 }
 
-// Заняття 2/4: повнотекстовий пошук (FTS) — повертає масив карток, ранжованих за релевантністю.
-export async function searchProducts(q) {
-  const res = await fetch('/api/products/search?q=' + encodeURIComponent(q))
+// Заняття 2/4: пошук товарів із вибором режиму:
+//   mode='fts'    — повнотекстовий пошук за словами (tsvector);
+//   mode='vector' — векторний пошук за змістом (pgvector).
+export async function searchProducts(q, mode = 'fts') {
+  const params = new URLSearchParams({ q, mode })
+  const res = await fetch('/api/products/search?' + params.toString())
   if (!res.ok) throw new Error('Не вдалося виконати пошук')
   return res.json()
 }

@@ -4,6 +4,7 @@ import com.ua.amazonua.domain.Product;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -120,4 +121,42 @@ public interface ProductJpaRepository extends JpaRepository<Product, Long> {
             ORDER BY ts_rank(search_vector, plainto_tsquery('simple', :q)) DESC, id
             """, nativeQuery = true)
     List<Product> searchFullText(@Param("q") String q);
+
+    /**
+     * Заняття 2/4: записати ембединг товару у стовпець embedding (vector).
+     * Вектор рахує застосунок і передає рядком-літералом ("[...]"), який кастимо до типу vector.
+     * Стовпець embedding не мапимо в @Entity, тож оновлюємо його окремим нативним запитом.
+     */
+    @Modifying
+    @Query(value = "UPDATE products SET embedding = CAST(:vector AS vector) WHERE id = :id",
+            nativeQuery = true)
+    void updateEmbedding(@Param("id") Long id, @Param("vector") String vector);
+
+    /**
+     * Заняття 2/4: ВЕКТОРНИЙ пошук (pgvector) — найближчі товари за змістом.
+     * Оператор {@code <->} — евклідова (L2) відстань між векторами; сортуємо за її зростанням
+     * (менша відстань = більша схожість).
+     *
+     * ВАЖЛИВО: без фільтра pgvector завжди повертає :limit «найменш далеких» товарів — навіть
+     * зовсім несхожих (бо немає умови на відстань). Тому додаємо ПОРІГ {@code :maxDistance}:
+     * беремо лише ті, що ближче за нього, і не більше :limit. Товари без ембединга (NULL) відкидаємо.
+     */
+    @Query(value = """
+            SELECT * FROM products
+            WHERE embedding IS NOT NULL
+              AND embedding <-> CAST(:vector AS vector) < :maxDistance
+            ORDER BY embedding <-> CAST(:vector AS vector)
+            LIMIT :limit
+            """, nativeQuery = true)
+    List<Product> searchByVector(@Param("vector") String vector,
+                                 @Param("maxDistance") double maxDistance,
+                                 @Param("limit") int limit);
+
+    /**
+     * Заняття 2/4: товари без ембединга (embedding IS NULL) — для первинного заповнення.
+     * Seed-товари з міграцій не мають ембединга (його рахує застосунок), тож при старті
+     * їх треба «доіндексувати».
+     */
+    @Query(value = "SELECT * FROM products WHERE embedding IS NULL", nativeQuery = true)
+    List<Product> findWithoutEmbedding();
 }
