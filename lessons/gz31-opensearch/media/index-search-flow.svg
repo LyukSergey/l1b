@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 470" width="880" height="470" font-family="sans-serif">
+  <rect x="0" y="0" width="880" height="470" fill="#f8fafc"/>
+  <text x="440" y="32" text-anchor="middle" font-size="19" font-weight="700" fill="#334155">Як працює пошук через OpenSearch у застосунку</text>
+  <text x="440" y="54" text-anchor="middle" font-size="13" fill="#64748b">ліворуч — індексування товарів; праворуч — пошуковий запит</text>
+
+  <defs>
+    <marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#2563eb"/>
+    </marker>
+    <marker id="ac" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#0ea5e9"/>
+    </marker>
+  </defs>
+
+  <!-- LEFT: indexing -->
+  <rect x="40" y="82" width="340" height="44" rx="8" fill="#ffffff" stroke="#334155" stroke-width="1.4"/>
+  <text x="210" y="102" text-anchor="middle" font-size="13" font-weight="700" fill="#334155">Крок 1. Товар створено/оновлено</text>
+  <text x="210" y="118" text-anchor="middle" font-size="11.5" fill="#64748b">або backfill при старті (усі товари)</text>
+  <line x1="210" y1="126" x2="210" y2="152" stroke="#2563eb" stroke-width="2" marker-end="url(#a)"/>
+
+  <rect x="40" y="152" width="340" height="52" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.4"/>
+  <text x="210" y="172" text-anchor="middle" font-size="13" font-weight="700" fill="#2563eb">Крок 2. ProductSearchIndex.index(...)</text>
+  <text x="210" y="192" text-anchor="middle" font-size="11.5" fill="#64748b">товар → ProductDocument (JSON)</text>
+  <line x1="210" y1="204" x2="210" y2="230" stroke="#2563eb" stroke-width="2" marker-end="url(#a)"/>
+
+  <rect x="40" y="230" width="340" height="60" rx="8" fill="#0ea5e9"/>
+  <text x="210" y="254" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">Крок 3. Індекс OpenSearch "products"</text>
+  <text x="210" y="274" text-anchor="middle" font-size="11.5" fill="#e0f2fe">рушій будує інвертований індекс по тексту</text>
+
+  <!-- RIGHT: query -->
+  <rect x="500" y="82" width="340" height="44" rx="8" fill="#ffffff" stroke="#334155" stroke-width="1.4"/>
+  <text x="670" y="102" text-anchor="middle" font-size="13" font-weight="700" fill="#334155">Крок 4. Запит користувача</text>
+  <text x="670" y="118" text-anchor="middle" font-size="11.5" fill="#64748b" font-family="monospace">/search?q=навушники&amp;mode=opensearch</text>
+  <line x1="670" y1="126" x2="670" y2="152" stroke="#0ea5e9" stroke-width="2" marker-end="url(#ac)"/>
+
+  <rect x="500" y="152" width="340" height="52" rx="8" fill="#e0f2fe" stroke="#0ea5e9" stroke-width="1.4"/>
+  <text x="670" y="172" text-anchor="middle" font-size="13" font-weight="700" fill="#0369a1">Крок 5. запит multi_match (name, description)</text>
+  <text x="670" y="192" text-anchor="middle" font-size="11.5" fill="#64748b">рушій ранжує за релевантністю (_score)</text>
+  <line x1="670" y1="204" x2="670" y2="230" stroke="#0ea5e9" stroke-width="2" marker-end="url(#ac)"/>
+
+  <rect x="500" y="230" width="340" height="52" rx="8" fill="#e0f2fe" stroke="#0ea5e9" stroke-width="1.4"/>
+  <text x="670" y="250" text-anchor="middle" font-size="13" font-weight="700" fill="#0369a1">Крок 6. id товарів у порядку релевантності</text>
+  <text x="670" y="270" text-anchor="middle" font-size="11.5" fill="#64748b">[2, 1, 5, ...] — найкращий збіг першим</text>
+  <line x1="670" y1="282" x2="670" y2="330" stroke="#0ea5e9" stroke-width="2" marker-end="url(#ac)"/>
+
+  <!-- step 3 feeds the engine used in step 5 (dashed) -->
+  <line x1="380" y1="260" x2="500" y2="178" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="4 3"/>
+  <text x="440" y="212" text-anchor="middle" font-size="10.5" fill="#64748b">шукаємо</text>
+  <text x="440" y="226" text-anchor="middle" font-size="10.5" fill="#64748b">в індексі</text>
+
+  <!-- step 7: fetch cards from Postgres -->
+  <rect x="300" y="330" width="440" height="40" rx="8" fill="#2563eb"/>
+  <text x="520" y="350" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ffffff">Крок 7. За цими id дістаємо картки з PostgreSQL</text>
+  <text x="520" y="364" text-anchor="middle" font-size="10.5" fill="#dbeafe">джерело правди — БД; порядок релевантності зберігаємо</text>
+
+  <!-- footer -->
+  <rect x="140" y="398" width="600" height="52" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+  <text x="440" y="420" text-anchor="middle" font-size="12.5" fill="#334155">Індекс OpenSearch — ОКРЕМЕ сховище (копія даних для пошуку). Тому товар треба</text>
+  <text x="440" y="438" text-anchor="middle" font-size="12.5" fill="#334155">спершу заіндексувати; актуальні картки все одно беремо з основної БД.</text>
+</svg>

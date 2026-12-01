@@ -1,0 +1,66 @@
+# Сховища даних для AmazonUA: PostgreSQL (товари) + MongoDB (відгуки) + OpenSearch (пошук).
+# Запуск:   docker compose up -d
+# Зупинка:  docker compose down            (томи лишаються — дані зберігаються)
+# Скинути:  docker compose down -v         (видалити томи разом із даними)
+services:
+  postgres:
+    # Заняття 2/4: образ із розширенням pgvector (для векторного пошуку).
+    # Звичайний postgres:16 не містить extension vector — тому беремо офіційний pgvector-образ.
+    image: pgvector/pgvector:pg16
+    container_name: amazonua-postgres
+    environment:
+      POSTGRES_DB: amazonua
+      POSTGRES_USER: amazonua
+      POSTGRES_PASSWORD: amazonua
+    ports:
+      - "5432:5432"
+    volumes:
+      - amazonua-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      # контейнер вважається "healthy", лише коли БД готова приймати підключення
+      test: ["CMD-SHELL", "pg_isready -U amazonua -d amazonua"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Заняття 2/4: MongoDB для відгуків на товари (документна БД).
+  mongo:
+    image: mongo:7
+    container_name: amazonua-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - amazonua-mongodata:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Заняття 3/1: OpenSearch — пошуковий рушій (повнотекстовий пошук товарів).
+  # Один вузол (single-node), безпеку вимкнено (DISABLE_SECURITY_PLUGIN) — так простіше для
+  # навчання: підключення по http без логіна/паролю. У проді безпеку НЕ вимикають.
+  opensearch:
+    image: opensearchproject/opensearch:2.17.1
+    container_name: amazonua-opensearch
+    environment:
+      - discovery.type=single-node
+      - DISABLE_SECURITY_PLUGIN=true
+      - bootstrap.memory_lock=true
+      - "OPENSEARCH_JAVA_OPTS=-Xms512m -Xmx512m"
+    ulimits:
+      memlock: { soft: -1, hard: -1 }
+    ports:
+      - "9200:9200"
+    volumes:
+      - amazonua-osdata:/usr/share/opensearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s http://localhost:9200/_cluster/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+volumes:
+  amazonua-pgdata:
+  amazonua-mongodata:
+  amazonua-osdata:

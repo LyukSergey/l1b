@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 420" width="860" height="420" font-family="sans-serif">
+  <rect x="0" y="0" width="860" height="420" fill="#f8fafc"/>
+  <text x="430" y="32" text-anchor="middle" font-size="19" font-weight="700" fill="#334155">Інвертований індекс — чому пошук швидкий</text>
+  <text x="430" y="54" text-anchor="middle" font-size="13" fill="#64748b">рушій зберігає «слово → список документів, де воно є»</text>
+
+  <defs>
+    <marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#0ea5e9"/>
+    </marker>
+  </defs>
+
+  <!-- documents -->
+  <text x="190" y="84" text-anchor="middle" font-size="13" font-weight="700" fill="#334155">Документи (товари)</text>
+  <rect x="60" y="96" width="260" height="34" rx="7" fill="#ffffff" stroke="#334155" stroke-width="1.2"/>
+  <text x="70" y="118" font-size="12" fill="#334155">#1 «Навушники бездротові преміум»</text>
+  <rect x="60" y="136" width="260" height="34" rx="7" fill="#ffffff" stroke="#334155" stroke-width="1.2"/>
+  <text x="70" y="158" font-size="12" fill="#334155">#2 «Бездротова миша»</text>
+  <rect x="60" y="176" width="260" height="34" rx="7" fill="#ffffff" stroke="#334155" stroke-width="1.2"/>
+  <text x="70" y="198" font-size="12" fill="#334155">#3 «Навушники ігрові»</text>
+
+  <text x="400" y="150" text-anchor="middle" font-size="12" fill="#64748b">аналіз</text>
+  <text x="400" y="166" text-anchor="middle" font-size="12" fill="#64748b">тексту</text>
+  <line x1="330" y1="150" x2="470" y2="150" stroke="#0ea5e9" stroke-width="2" marker-end="url(#a)"/>
+
+  <!-- inverted index table -->
+  <text x="645" y="84" text-anchor="middle" font-size="13" font-weight="700" fill="#0369a1">Інвертований індекс</text>
+  <rect x="480" y="96" width="330" height="150" rx="9" fill="#e0f2fe" stroke="#0ea5e9" stroke-width="1.4"/>
+  <text x="500" y="124" font-size="13" fill="#334155" font-family="monospace">навушник → [1, 3]</text>
+  <text x="500" y="152" font-size="13" fill="#334155" font-family="monospace">бездротов → [1, 2]</text>
+  <text x="500" y="180" font-size="13" fill="#334155" font-family="monospace">преміум  → [1]</text>
+  <text x="500" y="208" font-size="13" fill="#334155" font-family="monospace">миша     → [2]</text>
+  <text x="500" y="236" font-size="13" fill="#334155" font-family="monospace">ігров    → [3]</text>
+
+  <!-- query -->
+  <rect x="60" y="270" width="740" height="52" rx="9" fill="#ffffff" stroke="#334155" stroke-width="1.3"/>
+  <text x="80" y="292" font-size="13" font-weight="700" fill="#334155">Запит «навушники»</text>
+  <text x="80" y="312" font-size="12" fill="#64748b">рушій бере зі слова-терміна готовий список → документи [1, 3] — без перебору всіх товарів</text>
+
+  <!-- footer -->
+  <rect x="120" y="344" width="620" height="60" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+  <text x="430" y="366" text-anchor="middle" font-size="12.5" fill="#334155">«Інвертований» — бо зберігає зв'язок слово → документи (а не документ → його слова).</text>
+  <text x="430" y="384" text-anchor="middle" font-size="12.5" fill="#334155">Перед індексуванням текст проходить АНАЛІЗ: розбиття на токени (слова) й нормалізацію —</text>
+  <text x="430" y="400" text-anchor="middle" font-size="12.5" fill="#334155">тому «навушники» й «навушник» зводяться до спільного терміна й знаходять одне одного.</text>
+</svg>
