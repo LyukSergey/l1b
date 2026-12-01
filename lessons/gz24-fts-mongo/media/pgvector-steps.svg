@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 740" width="960" height="740" font-family="'Segoe UI',system-ui,sans-serif">
+  <rect width="960" height="740" fill="#f8fafc"/>
+  <text x="480" y="42" text-anchor="middle" font-size="24" font-weight="800" fill="#0f172a">pgvector: пошук за ЗМІСТОМ (схожістю), а не за словами</text>
+  <text x="480" y="68" text-anchor="middle" font-size="14" fill="#64748b">текст → ембединг (вектор чисел); близькі вектори = близький зміст; шукаємо найближчих сусідів</text>
+
+  <!-- ===== Ліва колона: ІНДЕКСУВАННЯ ===== -->
+  <rect x="24" y="92" width="448" height="580" rx="16" fill="#faf5ff" stroke="#e9d5ff" stroke-width="1.5"/>
+  <text x="248" y="122" text-anchor="middle" font-size="16" font-weight="700" fill="#7e22ce">ІНДЕКСУВАННЯ (раз / при зміні)</text>
+
+  <!-- Крок 1 -->
+  <circle cx="60" cy="162" r="15" fill="#9333ea"/><text x="60" y="167" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">1</text>
+  <text x="86" y="158" font-size="13" font-weight="700" fill="#334155">Текст товару</text>
+  <rect x="86" y="168" width="360" height="44" rx="9" fill="#fff" stroke="#cbd5e1"/>
+  <text x="104" y="195" font-size="15" fill="#0f172a">«Бездротові навушники AudioPro»</text>
+
+  <path d="M248 214 L248 236" stroke="#94a3b8" stroke-width="2" marker-end="url(#g)"/>
+
+  <!-- Крок 2: embedding-модель -->
+  <circle cx="60" cy="256" r="15" fill="#9333ea"/><text x="60" y="261" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">2</text>
+  <text x="86" y="252" font-size="13" font-weight="700" fill="#334155">Модель ембедингів перетворює зміст на вектор</text>
+  <rect x="150" y="266" width="232" height="40" rx="20" fill="#f3e8ff" stroke="#d8b4fe"/>
+  <text x="266" y="291" text-anchor="middle" font-size="13" font-weight="700" fill="#7e22ce">embedding-модель (ML)</text>
+
+  <path d="M248 308 L248 330" stroke="#94a3b8" stroke-width="2" marker-end="url(#g)"/>
+
+  <!-- Крок 3: вектор -->
+  <circle cx="60" cy="350" r="15" fill="#9333ea"/><text x="60" y="355" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">3</text>
+  <text x="86" y="346" font-size="13" font-weight="700" fill="#334155">Ембединг — список чисел фіксованої довжини</text>
+  <rect x="86" y="358" width="360" height="40" rx="9" fill="#1e293b"/>
+  <text x="104" y="383" font-size="13" fill="#e2e8f0" font-family="monospace">[0.12, -0.34, 0.88, ..., 0.05]</text>
+  <text x="248" y="414" text-anchor="middle" font-size="11.5" fill="#64748b">напр. vector(384) — 384 координати «змісту»</text>
+
+  <path d="M248 422 L248 444" stroke="#94a3b8" stroke-width="2" marker-end="url(#g)"/>
+
+  <!-- Крок 4: стовпець vector + точки простору -->
+  <circle cx="60" cy="464" r="15" fill="#9333ea"/><text x="60" y="469" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">4</text>
+  <text x="86" y="460" font-size="13" font-weight="700" fill="#334155">Зберігаємо у стовпці embedding vector(N)</text>
+  <rect x="86" y="472" width="360" height="184" rx="10" fill="#fff" stroke="#cbd5e1"/>
+  <text x="266" y="492" text-anchor="middle" font-size="11.5" fill="#64748b">кожен товар — точка у «просторі змісту»</text>
+  <!-- кластери точок -->
+  <circle cx="170" cy="560" r="7" fill="#9333ea"/><circle cx="192" cy="548" r="7" fill="#9333ea"/><circle cx="158" cy="582" r="7" fill="#9333ea"/>
+  <text x="150" y="615" font-size="11" fill="#7e22ce">аудіо</text>
+  <circle cx="330" cy="540" r="7" fill="#0891b2"/><circle cx="352" cy="560" r="7" fill="#0891b2"/><circle cx="312" cy="566" r="7" fill="#0891b2"/>
+  <text x="318" y="600" font-size="11" fill="#0e7490">монітори</text>
+  <circle cx="250" cy="628" r="7" fill="#64748b"/><circle cx="276" cy="620" r="7" fill="#64748b"/>
+  <text x="236" y="648" font-size="11" fill="#64748b">периферія</text>
+
+  <!-- ===== Права колона: ПОШУК ===== -->
+  <rect x="488" y="92" width="448" height="580" rx="16" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1.5"/>
+  <text x="712" y="122" text-anchor="middle" font-size="16" font-weight="700" fill="#1d4ed8">ПОШУК «СХОЖІ ТОВАРИ»</text>
+
+  <!-- Крок 5 -->
+  <circle cx="524" cy="162" r="15" fill="#2563eb"/><text x="524" y="167" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">5</text>
+  <text x="550" y="158" font-size="13" font-weight="700" fill="#334155">Запит теж перетворюємо на вектор</text>
+  <rect x="550" y="168" width="360" height="40" rx="9" fill="#1e293b"/>
+  <text x="568" y="193" font-size="13" fill="#e2e8f0" font-family="monospace">запит → [0.10, -0.30, 0.90, ...]</text>
+
+  <path d="M712 210 L712 232" stroke="#94a3b8" stroke-width="2" marker-end="url(#g)"/>
+
+  <!-- Крок 6: оператор відстані -->
+  <circle cx="524" cy="252" r="15" fill="#2563eb"/><text x="524" y="257" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">6</text>
+  <text x="550" y="248" font-size="13" font-weight="700" fill="#334155">Оператор відстані міряє близькість векторів</text>
+  <g font-size="12.5">
+    <rect x="550" y="262" width="360" height="86" rx="10" fill="#dbeafe" stroke="#93c5fd"/>
+    <text x="568" y="285" font-family="monospace" font-weight="700" fill="#1e40af">&lt;-&gt;</text><text x="612" y="285" fill="#334155">евклідова (L2) відстань</text>
+    <text x="568" y="309" font-family="monospace" font-weight="700" fill="#1e40af">&lt;=&gt;</text><text x="612" y="309" fill="#334155">косинусна відстань</text>
+    <text x="568" y="333" font-family="monospace" font-weight="700" fill="#1e40af">&lt;#&gt;</text><text x="612" y="333" fill="#334155">(від'ємний) скалярний добуток</text>
+  </g>
+
+  <path d="M712 350 L712 372" stroke="#94a3b8" stroke-width="2" marker-end="url(#g)"/>
+
+  <!-- Крок 7: ORDER BY ... LIMIT -->
+  <circle cx="524" cy="392" r="15" fill="#2563eb"/><text x="524" y="397" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">7</text>
+  <text x="550" y="388" font-size="13" font-weight="700" fill="#334155">Беремо найближчих сусідів</text>
+  <rect x="550" y="402" width="360" height="40" rx="9" fill="#1e293b"/>
+  <text x="568" y="427" font-size="12.5" fill="#e2e8f0" font-family="monospace">ORDER BY embedding &lt;-&gt; :q LIMIT 5</text>
+
+  <path d="M712 444 L712 466" stroke="#94a3b8" stroke-width="2" marker-end="url(#g)"/>
+
+  <!-- Крок 8: результат -->
+  <circle cx="524" cy="486" r="15" fill="#2563eb"/><text x="524" y="491" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">8</text>
+  <text x="550" y="482" font-size="13" font-weight="700" fill="#334155">5 найсхожіших за ЗМІСТОМ</text>
+  <g font-size="13">
+    <rect x="550" y="498" width="360" height="158" rx="10" fill="#fff" stroke="#cbd5e1"/>
+    <rect x="566" y="512" width="328" height="30" rx="7" fill="#dbeafe" stroke="#93c5fd"/>
+    <text x="580" y="532" fill="#1e40af" font-weight="700">Навушники BassLine</text><text x="880" y="532" text-anchor="end" fill="#1e40af">0.08</text>
+    <rect x="566" y="548" width="328" height="30" rx="7" fill="#eff6ff" stroke="#bfdbfe"/>
+    <text x="580" y="568" fill="#334155">Колонка SoundBox</text><text x="880" y="568" text-anchor="end" fill="#64748b">0.21</text>
+    <text x="712" y="600" text-anchor="middle" font-size="11.5" fill="#64748b">знайде схоже навіть БЕЗ спільних слів</text>
+    <text x="712" y="624" text-anchor="middle" font-size="11.5" fill="#94a3b8">(напр. «гарнітура» близька до «навушники» за змістом)</text>
+    <text x="712" y="646" text-anchor="middle" font-size="11" fill="#94a3b8">менша відстань = більша схожість</text>
+  </g>
+
+  <defs>
+    <marker id="g" markerWidth="11" markerHeight="11" refX="8" refY="5" orient="auto"><path d="M0,1 L8,5 L0,9 Z" fill="#94a3b8"/></marker>
+  </defs>
+</svg>

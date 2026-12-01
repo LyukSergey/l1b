@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" font-family="'Segoe UI',system-ui,sans-serif">
+  <rect width="960" height="560" fill="#f8fafc"/>
+  <text x="480" y="44" text-anchor="middle" font-size="24" font-weight="800" fill="#0f172a">FTS vs pgvector — коли яку технологію брати</text>
+
+  <!-- FTS card -->
+  <rect x="30" y="76" width="430" height="452" rx="16" fill="#ecfeff" stroke="#67e8f9" stroke-width="2"/>
+  <rect x="30" y="76" width="430" height="56" rx="16" fill="#0891b2"/>
+  <rect x="30" y="116" width="430" height="16" fill="#0891b2"/>
+  <text x="245" y="112" text-anchor="middle" font-size="20" font-weight="800" fill="#fff">Повнотекстовий пошук (FTS)</text>
+
+  <text x="54" y="166" font-size="14" font-weight="700" fill="#0e7490">Що шукає</text>
+  <text x="54" y="188" font-size="14" fill="#334155">за СЛОВАМИ (точні слова та їх</text>
+  <text x="54" y="208" font-size="14" fill="#334155">корені в тексті документа)</text>
+
+  <text x="54" y="244" font-size="14" font-weight="700" fill="#0e7490">Як</text>
+  <text x="54" y="266" font-size="14" fill="#334155">tsvector + tsquery, оператор @@,</text>
+  <text x="54" y="286" font-size="14" fill="#334155">GIN-індекс, ранжування ts_rank</text>
+
+  <text x="54" y="322" font-size="14" font-weight="700" fill="#0e7490">Сильні сторони</text>
+  <text x="54" y="344" font-size="13.5" fill="#334155">• вбудовано в PostgreSQL</text>
+  <text x="54" y="366" font-size="13.5" fill="#334155">• точні слова, фрази, префікси</text>
+  <text x="54" y="388" font-size="13.5" fill="#334155">• не потребує ML-моделі</text>
+
+  <text x="54" y="424" font-size="14" font-weight="700" fill="#b91c1c">Межі</text>
+  <text x="54" y="446" font-size="13.5" fill="#334155">• не розуміє змісту/синонімів</text>
+  <text x="54" y="468" font-size="13.5" fill="#334155">• «гарнітура» ≠ «навушники»</text>
+
+  <rect x="54" y="486" width="382" height="30" rx="8" fill="#cffafe"/>
+  <text x="245" y="506" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0e7490">Брати: пошук за назвою/описом словами</text>
+
+  <!-- pgvector card -->
+  <rect x="500" y="76" width="430" height="452" rx="16" fill="#faf5ff" stroke="#c084fc" stroke-width="2"/>
+  <rect x="500" y="76" width="430" height="56" rx="16" fill="#9333ea"/>
+  <rect x="500" y="116" width="430" height="16" fill="#9333ea"/>
+  <text x="715" y="112" text-anchor="middle" font-size="20" font-weight="800" fill="#fff">Векторний пошук (pgvector)</text>
+
+  <text x="524" y="166" font-size="14" font-weight="700" fill="#7e22ce">Що шукає</text>
+  <text x="524" y="188" font-size="14" fill="#334155">за ЗМІСТОМ (смислова схожість,</text>
+  <text x="524" y="208" font-size="14" fill="#334155">навіть без спільних слів)</text>
+
+  <text x="524" y="244" font-size="14" font-weight="700" fill="#7e22ce">Як</text>
+  <text x="524" y="266" font-size="14" fill="#334155">ембединги (vector(N)), оператори</text>
+  <text x="524" y="286" font-size="14" fill="#334155">відстані &lt;-&gt; &lt;=&gt; &lt;#&gt;, найближчі сусіди</text>
+
+  <text x="524" y="322" font-size="14" font-weight="700" fill="#7e22ce">Сильні сторони</text>
+  <text x="524" y="344" font-size="13.5" fill="#334155">• знаходить за змістом/синонімами</text>
+  <text x="524" y="366" font-size="13.5" fill="#334155">• «схожі товари», рекомендації</text>
+  <text x="524" y="388" font-size="13.5" fill="#334155">• семантичний / AI-пошук</text>
+
+  <text x="524" y="424" font-size="14" font-weight="700" fill="#b91c1c">Межі</text>
+  <text x="524" y="446" font-size="13.5" fill="#334155">• треба ML-модель для ембедингів</text>
+  <text x="524" y="468" font-size="13.5" fill="#334155">• складніше, потрібне розширення</text>
+
+  <rect x="524" y="486" width="382" height="30" rx="8" fill="#f3e8ff"/>
+  <text x="715" y="506" text-anchor="middle" font-size="13.5" font-weight="700" fill="#7e22ce">Брати: «схожі записи», семантичний пошук</text>
+</svg>

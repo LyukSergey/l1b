@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" width="960" height="720" font-family="'Segoe UI',system-ui,sans-serif">
+  <rect width="960" height="720" fill="#f8fafc"/>
+  <text x="480" y="42" text-anchor="middle" font-size="24" font-weight="800" fill="#0f172a">Повнотекстовий пошук (FTS): пошук за СЛОВАМИ</text>
+  <text x="480" y="68" text-anchor="middle" font-size="14" fill="#64748b">tsvector зберігає нормалізовані слова; tsquery шукає збіг; ts_rank упорядковує за релевантністю</text>
+
+  <!-- ===== Ліва колона: ІНДЕКСУВАННЯ документа ===== -->
+  <rect x="24" y="92" width="448" height="560" rx="16" fill="#eef2ff" stroke="#c7d2fe" stroke-width="1.5"/>
+  <text x="248" y="122" text-anchor="middle" font-size="16" font-weight="700" fill="#4338ca">ІНДЕКСУВАННЯ (раз / при зміні)</text>
+
+  <!-- Крок 1: текст -->
+  <circle cx="60" cy="162" r="15" fill="#4f46e5"/><text x="60" y="167" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">1</text>
+  <text x="86" y="158" font-size="13" font-weight="700" fill="#334155">Текст товару</text>
+  <rect x="86" y="168" width="360" height="44" rx="9" fill="#fff" stroke="#cbd5e1"/>
+  <text x="104" y="195" font-size="15" fill="#0f172a">«Бездротові навушники AudioPro»</text>
+
+  <path d="M248 214 L248 236" stroke="#94a3b8" stroke-width="2" marker-end="url(#g)"/>
+
+  <!-- Крок 2: токенізація + корені -->
+  <circle cx="60" cy="256" r="15" fill="#4f46e5"/><text x="60" y="261" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">2</text>
+  <text x="86" y="252" font-size="13" font-weight="700" fill="#334155">to_tsvector → лексеми (нормалізовані слова)</text>
+  <g font-size="14" font-weight="700">
+    <rect x="86" y="264" width="150" height="34" rx="8" fill="#dcfce7" stroke="#86efac"/>
+    <text x="161" y="286" text-anchor="middle" fill="#166534">бездротов</text>
+    <rect x="244" y="264" width="120" height="34" rx="8" fill="#dcfce7" stroke="#86efac"/>
+    <text x="304" y="286" text-anchor="middle" fill="#166534">навушник</text>
+    <rect x="372" y="264" width="74" height="34" rx="8" fill="#dcfce7" stroke="#86efac"/>
+    <text x="409" y="286" text-anchor="middle" fill="#166534">audiopro</text>
+  </g>
+  <text x="248" y="318" text-anchor="middle" font-size="11.5" fill="#64748b">(«корені» слів — підсвічено зеленим; регістр і закінчення прибрано)</text>
+
+  <path d="M248 326 L248 348" stroke="#94a3b8" stroke-width="2" marker-end="url(#g)"/>
+
+  <!-- Крок 3: tsvector у стовпці -->
+  <circle cx="60" cy="368" r="15" fill="#4f46e5"/><text x="60" y="373" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">3</text>
+  <text x="86" y="364" font-size="13" font-weight="700" fill="#334155">Зберігаємо у стовпці search_vector (tsvector)</text>
+  <rect x="86" y="376" width="360" height="40" rx="9" fill="#1e293b"/>
+  <text x="104" y="401" font-size="13" fill="#e2e8f0" font-family="monospace">'audiopro':3 'бездротов':1 'навушник':2</text>
+
+  <path d="M248 418 L248 440" stroke="#94a3b8" stroke-width="2" marker-end="url(#g)"/>
+
+  <!-- Крок 4: GIN -->
+  <circle cx="60" cy="462" r="15" fill="#4f46e5"/><text x="60" y="467" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">4</text>
+  <text x="86" y="458" font-size="13" font-weight="700" fill="#334155">GIN-індекс: слово → список товарів</text>
+  <g font-size="12.5">
+    <rect x="86" y="470" width="360" height="150" rx="10" fill="#fff" stroke="#cbd5e1"/>
+    <text x="104" y="492" font-weight="700" fill="#166534">навушник</text><text x="230" y="492" fill="#334155">→ товари 1, 5, 7, 9</text>
+    <line x1="104" y1="502" x2="428" y2="502" stroke="#e2e8f0"/>
+    <text x="104" y="524" font-weight="700" fill="#166534">бездротов</text><text x="230" y="524" fill="#334155">→ товари 1, 5</text>
+    <line x1="104" y1="534" x2="428" y2="534" stroke="#e2e8f0"/>
+    <text x="104" y="556" font-weight="700" fill="#166534">клавіатур</text><text x="230" y="556" fill="#334155">→ товари 2, 6</text>
+    <line x1="104" y1="566" x2="428" y2="566" stroke="#e2e8f0"/>
+    <text x="104" y="590" font-weight="700" fill="#166534">миш</text><text x="230" y="590" fill="#334155">→ товари 3, 8</text>
+    <text x="248" y="610" text-anchor="middle" font-size="11" fill="#64748b">інвертований індекс → пошук без повного скану</text>
+  </g>
+
+  <!-- ===== Права колона: ПОШУК ===== -->
+  <rect x="488" y="92" width="448" height="560" rx="16" fill="#ecfeff" stroke="#a5f3fc" stroke-width="1.5"/>
+  <text x="712" y="122" text-anchor="middle" font-size="16" font-weight="700" fill="#0e7490">ПОШУКОВИЙ ЗАПИТ</text>
+
+  <!-- Крок 5: запит -->
+  <circle cx="524" cy="162" r="15" fill="#0891b2"/><text x="524" y="167" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">5</text>
+  <text x="550" y="158" font-size="13" font-weight="700" fill="#334155">Запит користувача</text>
+  <rect x="550" y="168" width="360" height="44" rx="9" fill="#fff" stroke="#cbd5e1"/>
+  <text x="568" y="195" font-size="15" fill="#0f172a">«навушники бездротові»</text>
+
+  <path d="M712 214 L712 236" stroke="#94a3b8" stroke-width="2" marker-end="url(#g)"/>
+
+  <!-- Крок 6: plainto_tsquery -->
+  <circle cx="524" cy="256" r="15" fill="#0891b2"/><text x="524" y="261" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">6</text>
+  <text x="550" y="252" font-size="13" font-weight="700" fill="#334155">plainto_tsquery → tsquery (слова через AND)</text>
+  <rect x="550" y="266" width="360" height="40" rx="9" fill="#1e293b"/>
+  <text x="568" y="291" font-size="13" fill="#e2e8f0" font-family="monospace">'навушник' &amp; 'бездротов'</text>
+
+  <path d="M712 308 L712 330" stroke="#94a3b8" stroke-width="2" marker-end="url(#g)"/>
+
+  <!-- Крок 7: оператор @@ -->
+  <circle cx="524" cy="350" r="15" fill="#0891b2"/><text x="524" y="355" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">7</text>
+  <text x="550" y="346" font-size="13" font-weight="700" fill="#334155">Оператор @@ : документ відповідає запиту?</text>
+  <rect x="550" y="360" width="360" height="46" rx="10" fill="#cffafe" stroke="#67e8f9"/>
+  <text x="730" y="382" text-anchor="middle" font-size="15" font-weight="700" fill="#0e7490" font-family="monospace">search_vector @@ tsquery</text>
+  <text x="730" y="399" text-anchor="middle" font-size="11.5" fill="#0e7490">обидва корені є в документі → збіг (true)</text>
+
+  <path d="M712 408 L712 430" stroke="#94a3b8" stroke-width="2" marker-end="url(#g)"/>
+
+  <!-- Крок 8: ts_rank -->
+  <circle cx="524" cy="450" r="15" fill="#0891b2"/><text x="524" y="455" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">8</text>
+  <text x="550" y="446" font-size="13" font-weight="700" fill="#334155">ts_rank → релевантність → ORDER BY</text>
+  <g font-size="13">
+    <rect x="550" y="462" width="360" height="158" rx="10" fill="#fff" stroke="#cbd5e1"/>
+    <rect x="566" y="476" width="328" height="34" rx="7" fill="#dcfce7" stroke="#86efac"/>
+    <text x="580" y="498" fill="#166534" font-weight="700">1. Бездротові навушники AudioPro</text><text x="864" y="498" text-anchor="end" fill="#166534">0.91</text>
+    <rect x="566" y="516" width="328" height="34" rx="7" fill="#f1f5f9" stroke="#e2e8f0"/>
+    <text x="580" y="538" fill="#334155">2. Навушники BassLine (провідні)</text><text x="864" y="538" text-anchor="end" fill="#64748b">0.40</text>
+    <text x="712" y="574" text-anchor="middle" font-size="12" fill="#64748b">вище релевантність → вище в результатах</text>
+    <text x="712" y="600" text-anchor="middle" font-size="12" fill="#94a3b8">«клавіатура» у запиті не знайде навушники — слів немає</text>
+  </g>
+
+  <defs>
+    <marker id="g" markerWidth="11" markerHeight="11" refX="8" refY="5" orient="auto"><path d="M0,1 L8,5 L0,9 Z" fill="#94a3b8"/></marker>
+  </defs>
+</svg>
