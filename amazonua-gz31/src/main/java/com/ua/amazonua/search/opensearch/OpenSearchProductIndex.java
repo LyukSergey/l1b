@@ -27,8 +27,9 @@ import java.util.List;
  *
  * Що робить:
  *  - індексує товар як {@link ProductDocument} (id документа = id товару);
- *  - шукає запитом {@code multi_match} по полях name + description — це повнотекстовий пошук
- *    рушія: він сам токенізує текст і ранжує результати за релевантністю (поле {@code _score});
+ *  - шукає запитом {@code match_bool_prefix} по полях name + description (через bool/should):
+ *    рушій сам токенізує текст, а ОСТАННІЙ термін трактує як префікс — тому знаходить і за
+ *    неповним словом ("навуш" → "навушники"); ранжує результати за релевантністю ({@code _score});
  *  - повертає id товарів у порядку спадання релевантності.
  */
 @Component
@@ -84,13 +85,15 @@ public class OpenSearchProductIndex implements ProductSearchIndex {
             return List.of();
         }
         try {
-            // multi_match: той самий запит шукаємо в кількох полях (name та description).
-            // Рушій токенізує текст, знаходить збіги й ранжує за релевантністю (_score).
+            // match_bool_prefix: запит аналізується на терміни, а ОСТАННІЙ термін трактується
+            // як ПРЕФІКС. Тому пошук спрацьовує й на неповному слові: "навуш" → "навушники",
+            // "бездр нав" → "бездротові навушники". Шукаємо в обох полях через bool/should (АБО):
+            // достатньо збігу в name АБО в description; _score все одно ранжує релевантніші вище.
             SearchResponse<ProductDocument> response = client.search(s -> s
                             .index(INDEX)
-                            .query(q -> q.multiMatch(m -> m
-                                    .query(query)
-                                    .fields("name", "description"))),
+                            .query(q -> q.bool(b -> b
+                                    .should(sh -> sh.matchBoolPrefix(m -> m.field("name").query(query)))
+                                    .should(sh -> sh.matchBoolPrefix(m -> m.field("description").query(query))))),
                     ProductDocument.class);
 
             return response.hits().hits().stream()

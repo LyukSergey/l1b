@@ -113,4 +113,18 @@ class OpenSearchProductSearchIntegrationTest {
                 .andExpect(jsonPath("$", hasSize(1)))
                 .andExpect(jsonPath("$[0].name").value("Навушники бездротові"));
     }
+
+    @Test
+    void opensearchMode_findsByWordPrefix() throws Exception {
+        // match_bool_prefix: неповне слово (префікс) теж знаходить — "навуш" → "Навушники"
+        givenProduct("Навушники бездротові", "Чистий звук");
+        givenProduct("Монітор великий", "Яскравий екран");
+
+        mockMvc.perform(get("/api/products/search")
+                        .param("q", "навуш")
+                        .param("mode", "opensearch"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].name").value("Навушники бездротові"));
+    }
 }

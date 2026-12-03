@@ -19,6 +19,100 @@ curl "http://localhost:9200/products/_count"
 
 # подивитися mapping (які поля та їх типи визначив рушій)
 curl "http://localhost:9200/products/_mapping"
+
+# подивитися ОДИН документ за id (як він лежить в індексі: _index, _id, _source)
+curl "http://localhost:9200/products/_doc/1"
+```
+
+## «Сирі» запити до OpenSearch (те, що під капотом робить Java-клієнт)
+
+Корисно бачити справжнє API рушія. Застосунок не потрібен — звертаємося прямо до `:9200`.
+
+### match_bool_prefix у двох полях (як виглядає наш пошук у сирому API)
+
+Саме цей запит надсилає наш застосунок: збіг у `name` АБО `description`, останнє слово — як
+префікс (тому знаходить і неповне слово).
+
+```bash
+curl -X POST "http://localhost:9200/products/_search?pretty" \
+  -H "Content-Type: application/json" \
+  -d '{
+        "query": {
+          "bool": {
+            "should": [
+              { "match_bool_prefix": { "name":        "бездротові навуш" } },
+              { "match_bool_prefix": { "description": "бездротові навуш" } }
+            ]
+          }
+        }
+      }'
+# → hits.hits[]: кожен збіг має _id, _score (релевантність) і _source (наші поля);
+#   відсортовано за _score спаданням. "навуш" (неповне слово) знаходить "навушники".
+```
+
+### match_bool_prefix: неповне слово (префікс)
+
+```bash
+curl -X POST "http://localhost:9200/products/_search?pretty" \
+  -H "Content-Type: application/json" \
+  -d '{ "query": { "match_bool_prefix": { "name": "навуш" } } }'
+# → знаходить "Навушники ..." (останній термін запиту трактується як префікс)
+```
+
+### Пошук цілим словом в одному полі (match)
+
+```bash
+curl -X POST "http://localhost:9200/products/_search?pretty" \
+  -H "Content-Type: application/json" \
+  -d '{ "query": { "match": { "description": "шумопоглинання" } } }'
+# match шукає за ЦІЛИМ терміном: "шумопогл" тут нічого не знайде (на відміну від match_bool_prefix)
+```
+
+### Підсвітка збігів (highlight)
+
+```bash
+curl -X POST "http://localhost:9200/products/_search?pretty" \
+  -H "Content-Type: application/json" \
+  -d '{
+        "query": { "match": { "description": "шумопоглинання" } },
+        "highlight": { "fields": { "description": {} } }
+      }'
+# → у кожному hit зʼявляється "highlight": слово запиту обгорнуте в <em>...</em>
+```
+
+### Фасети: скільки знайдено товарів у кожній категорії (aggregations)
+
+```bash
+curl -X POST "http://localhost:9200/products/_search?pretty" \
+  -H "Content-Type: application/json" \
+  -d '{
+        "size": 0,
+        "query": { "multi_match": { "query": "навушники", "fields": ["name","description"] } },
+        "aggs": {
+          "by_category": { "terms": { "field": "category.keyword" } }
+        }
+      }'
+# → aggregations.by_category.buckets[]: {"key":"Аудіо","doc_count":12}, ...
+#   size:0 — самі документи не потрібні, лише підрахунки для фільтрів із лічильниками
+```
+
+### Фасет-діапазони цін (range aggregation)
+
+```bash
+curl -X POST "http://localhost:9200/products/_search?pretty" \
+  -H "Content-Type: application/json" \
+  -d '{
+        "size": 0,
+        "aggs": {
+          "price_ranges": {
+            "range": {
+              "field": "price",
+              "ranges": [ {"to": 1000}, {"from": 1000, "to": 3000}, {"from": 3000} ]
+            }
+          }
+        }
+      }'
+# → buckets із doc_count для кожного діапазону ціни (до 1000 / 1000–3000 / від 3000)
 ```
 
 ## Пошук через застосунок — три режими одного ендпоінта

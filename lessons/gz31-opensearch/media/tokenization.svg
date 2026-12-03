@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 420" width="860" height="420" font-family="sans-serif">
+  <rect x="0" y="0" width="860" height="420" fill="#f8fafc"/>
+  <text x="430" y="32" text-anchor="middle" font-size="19" font-weight="700" fill="#334155">Як текст документа перетворюється на токени (аналіз)</text>
+  <text x="430" y="54" text-anchor="middle" font-size="13" fill="#64748b">аналізатор проходить текст по кроках — результат кладеться в інвертований індекс</text>
+
+  <defs>
+    <marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#0ea5e9"/>
+    </marker>
+  </defs>
+
+  <!-- step 1: raw text -->
+  <rect x="250" y="76" width="360" height="42" rx="8" fill="#ffffff" stroke="#334155" stroke-width="1.4"/>
+  <text x="430" y="94" text-anchor="middle" font-size="13" font-weight="700" fill="#334155">Крок 1. Текст поля (name)</text>
+  <text x="430" y="110" text-anchor="middle" font-size="12" fill="#64748b">«Навушники Бездротові, Преміум!»</text>
+  <line x1="430" y1="118" x2="430" y2="144" stroke="#0ea5e9" stroke-width="2" marker-end="url(#a)"/>
+
+  <!-- step 2: tokenization (split) -->
+  <rect x="210" y="144" width="440" height="56" rx="8" fill="#e0f2fe" stroke="#0ea5e9" stroke-width="1.4"/>
+  <text x="430" y="164" text-anchor="middle" font-size="13" font-weight="700" fill="#0369a1">Крок 2. Токенізація — розбити на слова (токени)</text>
+  <text x="430" y="186" text-anchor="middle" font-size="12.5" fill="#334155" font-family="monospace">[Навушники] [Бездротові] [Преміум]</text>
+  <line x1="430" y1="200" x2="430" y2="226" stroke="#0ea5e9" stroke-width="2" marker-end="url(#a)"/>
+
+  <!-- step 3: normalization -->
+  <rect x="210" y="226" width="440" height="72" rx="8" fill="#e0f2fe" stroke="#0ea5e9" stroke-width="1.4"/>
+  <text x="430" y="246" text-anchor="middle" font-size="13" font-weight="700" fill="#0369a1">Крок 3. Нормалізація токенів</text>
+  <text x="430" y="266" text-anchor="middle" font-size="11.5" fill="#64748b">нижній регістр, прибрати пунктуацію (і форми слів, якщо аналізатор це вміє)</text>
+  <text x="430" y="286" text-anchor="middle" font-size="12.5" fill="#334155" font-family="monospace">навушники · бездротові · преміум</text>
+  <line x1="430" y1="298" x2="430" y2="324" stroke="#0ea5e9" stroke-width="2" marker-end="url(#a)"/>
+
+  <!-- step 4: into inverted index -->
+  <rect x="210" y="324" width="440" height="42" rx="8" fill="#0ea5e9"/>
+  <text x="430" y="344" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">Крок 4. Токени-терміни → інвертований індекс</text>
+  <text x="430" y="360" text-anchor="middle" font-size="11" fill="#e0f2fe">кожен термін показує на документи, де він є</text>
+
+  <!-- footer note -->
+  <rect x="120" y="384" width="620" height="28" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.1"/>
+  <text x="430" y="402" text-anchor="middle" font-size="11.5" fill="#334155">ВАЖЛИВО: той самий аналіз проходить і текст ЗАПИТУ — тому запит і документ порівнюються «термін до терміна».</text>
+</svg>
