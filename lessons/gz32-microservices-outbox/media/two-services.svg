@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 470" width="880" height="470" font-family="sans-serif">
+  <rect x="0" y="0" width="880" height="470" fill="#f8fafc"/>
+  <text x="440" y="30" text-anchor="middle" font-size="19" font-weight="700" fill="#334155">Два мікросервіси AmazonUA (заняття 3/2)</text>
+  <text x="440" y="52" text-anchor="middle" font-size="13" fill="#64748b">кожен сервіс володіє своїми сховищами; синхронізація — через outbox + cron, без брокера</text>
+
+  <defs>
+    <marker id="ab" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#2563eb"/>
+    </marker>
+    <marker id="ac" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#0ea5e9"/>
+    </marker>
+    <marker id="ag" markerWidth="11" markerHeight="11" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L9,3 L0,6 Z" fill="#16a34a"/>
+    </marker>
+  </defs>
+
+  <!-- client -->
+  <rect x="360" y="70" width="160" height="40" rx="9" fill="#ffffff" stroke="#334155" stroke-width="1.4"/>
+  <text x="440" y="95" text-anchor="middle" font-size="13" font-weight="700" fill="#334155">Клієнт (UI / curl)</text>
+
+  <!-- arrows to each service -->
+  <line x1="390" y1="110" x2="250" y2="152" stroke="#2563eb" stroke-width="2" marker-end="url(#ab)"/>
+  <text x="250" y="135" text-anchor="middle" font-size="10.5" fill="#64748b">деталі, коментарі</text>
+  <line x1="505" y1="110" x2="640" y2="152" stroke="#0ea5e9" stroke-width="2" marker-end="url(#ac)"/>
+  <text x="648" y="135" text-anchor="middle" font-size="10.5" fill="#64748b">пошук карток</text>
+
+  <!-- catalog-service -->
+  <rect x="40" y="152" width="380" height="240" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+  <text x="230" y="176" text-anchor="middle" font-size="15" font-weight="700" fill="#2563eb">catalog-service (:8080)</text>
+  <text x="230" y="196" text-anchor="middle" font-size="11.5" fill="#64748b">джерело правди · CRUD деталей + коментарі</text>
+
+  <rect x="70" y="212" width="150" height="54" rx="9" fill="#2563eb"/>
+  <text x="145" y="235" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ffffff">PostgreSQL</text>
+  <text x="145" y="253" text-anchor="middle" font-size="10.5" fill="#dbeafe">деталі + outbox</text>
+
+  <rect x="240" y="212" width="150" height="54" rx="9" fill="#2563eb"/>
+  <text x="315" y="235" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ffffff">MongoDB</text>
+  <text x="315" y="253" text-anchor="middle" font-size="10.5" fill="#dbeafe">коментарі</text>
+
+  <rect x="70" y="300" width="320" height="72" rx="9" fill="#ffffff" stroke="#2563eb" stroke-width="1.4"/>
+  <text x="230" y="322" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2563eb">OutboxRelay (@Scheduled cron)</text>
+  <text x="230" y="341" text-anchor="middle" font-size="10.5" fill="#64748b">кожні 5с читає НЕопрацьовані записи outbox</text>
+  <text x="230" y="358" text-anchor="middle" font-size="10.5" fill="#64748b">і доправляє зміни в search-service по HTTP</text>
+
+  <!-- search-service -->
+  <rect x="500" y="152" width="340" height="240" rx="12" fill="#e0f2fe" stroke="#0ea5e9" stroke-width="1.6"/>
+  <text x="670" y="176" text-anchor="middle" font-size="15" font-weight="700" fill="#0369a1">search-service (:8081)</text>
+  <text x="670" y="196" text-anchor="middle" font-size="11.5" fill="#64748b">лише пошук · GET /api/search</text>
+
+  <rect x="540" y="212" width="260" height="54" rx="9" fill="#0ea5e9"/>
+  <text x="670" y="235" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ffffff">OpenSearch</text>
+  <text x="670" y="253" text-anchor="middle" font-size="10.5" fill="#e0f2fe">індекс карток (копія даних для пошуку)</text>
+
+  <rect x="540" y="300" width="260" height="72" rx="9" fill="#ffffff" stroke="#0ea5e9" stroke-width="1.4"/>
+  <text x="670" y="322" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0369a1">/internal/index (PUT, DELETE)</text>
+  <text x="670" y="341" text-anchor="middle" font-size="10.5" fill="#64748b">внутрішній API: (пере)індексувати</text>
+  <text x="670" y="358" text-anchor="middle" font-size="10.5" fill="#64748b">або зняти картку; ідемпотентний</text>
+
+  <!-- sync arrow catalog relay -> search internal -->
+  <line x1="390" y1="336" x2="540" y2="336" stroke="#16a34a" stroke-width="2.5" marker-end="url(#ag)"/>
+  <text x="465" y="326" text-anchor="middle" font-size="10.5" font-weight="700" fill="#16a34a">HTTP sync</text>
+
+  <!-- footer -->
+  <rect x="150" y="410" width="580" height="46" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.1"/>
+  <text x="440" y="431" text-anchor="middle" font-size="11.5" fill="#334155">Сервіси незалежні: кожен має власні сховища й власний життєвий цикл. Жодного спільного</text>
+  <text x="440" y="448" text-anchor="middle" font-size="11.5" fill="#334155">доступу до чужої БД — тільки через API. Зміну деталей у каталозі пошук «наздоганяє» за кілька секунд.</text>
+</svg>

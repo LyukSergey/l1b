@@ -1,0 +1,38 @@
+spring:
+  application:
+    name: catalog-service
+
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/catalog}
+    username: ${SPRING_DATASOURCE_USERNAME:amazonua}
+    password: ${SPRING_DATASOURCE_PASSWORD:amazonua}
+    driver-class-name: org.postgresql.Driver
+
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+
+  data:
+    mongodb:
+      uri: ${SPRING_DATA_MONGODB_URI:mongodb://localhost:27017/catalog}
+
+  jpa:
+    hibernate:
+      ddl-auto: validate   # схему веде Liquibase; Hibernate лише перевіряє відповідність
+    properties:
+      hibernate:
+        format_sql: true
+        jdbc:
+          time_zone: UTC
+    open-in-view: false
+
+# куди catalog-service доправляє зміни (внутрішній API search-service)
+search-service:
+  base-url: ${SEARCH_SERVICE_BASE_URL:http://localhost:8081}
+
+# період роботи cron-задачі доставки outbox (мс)
+outbox:
+  relay:
+    delay-ms: ${OUTBOX_RELAY_DELAY_MS:5000}
+
+server:
+  port: ${SERVER_PORT:8080}

@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 500" width="880" height="500" font-family="sans-serif">
+  <rect x="0" y="0" width="880" height="500" fill="#f8fafc"/>
+  <text x="440" y="30" text-anchor="middle" font-size="19" font-weight="700" fill="#334155">Transactional outbox + cron — як зміна доходить до пошуку</text>
+
+  <defs>
+    <marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#2563eb"/>
+    </marker>
+    <marker id="ag" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#16a34a"/>
+    </marker>
+  </defs>
+
+  <!-- Step 1: one transaction -->
+  <rect x="40" y="56" width="400" height="150" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+  <text x="240" y="80" text-anchor="middle" font-size="14" font-weight="700" fill="#2563eb">Крок 1. ОДНА транзакція PostgreSQL</text>
+  <text x="240" y="98" text-anchor="middle" font-size="11" fill="#64748b">(зміна товару через @Transactional)</text>
+
+  <rect x="70" y="112" width="160" height="72" rx="9" fill="#ffffff" stroke="#334155" stroke-width="1.3"/>
+  <text x="150" y="136" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">UPDATE products</text>
+  <text x="150" y="156" text-anchor="middle" font-size="10.5" fill="#64748b">зберегти деталі</text>
+  <text x="150" y="172" text-anchor="middle" font-size="10.5" fill="#64748b">товару</text>
+
+  <rect x="250" y="112" width="160" height="72" rx="9" fill="#ffffff" stroke="#334155" stroke-width="1.3"/>
+  <text x="330" y="136" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">INSERT outbox</text>
+  <text x="330" y="156" text-anchor="middle" font-size="10.5" fill="#64748b">подія «переіндексуй</text>
+  <text x="330" y="172" text-anchor="middle" font-size="10.5" fill="#64748b">товар X» (processed=false)</text>
+
+  <text x="240" y="200" text-anchor="middle" font-size="10.5" fill="#16a34a">обидві — або разом, або жодної (атомарність)</text>
+
+  <!-- Step 2: cron reads -->
+  <line x1="240" y1="206" x2="240" y2="236" stroke="#2563eb" stroke-width="2" marker-end="url(#a)"/>
+  <rect x="40" y="236" width="400" height="76" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="240" y="260" text-anchor="middle" font-size="14" font-weight="700" fill="#2563eb">Крок 2. Cron-задача (кожні 5с)</text>
+  <text x="240" y="280" text-anchor="middle" font-size="11.5" fill="#64748b">SELECT * FROM outbox WHERE processed = false</text>
+  <text x="240" y="298" text-anchor="middle" font-size="11.5" fill="#64748b">ORDER BY id — читає НЕопрацьовані записи</text>
+
+  <!-- Step 3: HTTP to search -->
+  <line x1="440" y1="274" x2="520" y2="274" stroke="#16a34a" stroke-width="2.5" marker-end="url(#ag)"/>
+  <text x="480" y="264" text-anchor="middle" font-size="10" font-weight="700" fill="#16a34a">HTTP</text>
+
+  <rect x="520" y="236" width="320" height="76" rx="12" fill="#e0f2fe" stroke="#0ea5e9" stroke-width="1.6"/>
+  <text x="680" y="260" text-anchor="middle" font-size="14" font-weight="700" fill="#0369a1">Крок 3. search-service індексує</text>
+  <text x="680" y="280" text-anchor="middle" font-size="11.5" fill="#64748b">PUT /internal/index → OpenSearch</text>
+  <text x="680" y="298" text-anchor="middle" font-size="11.5" fill="#64748b">картку оновлено/видалено</text>
+
+  <!-- Step 4: mark processed -->
+  <line x1="240" y1="312" x2="240" y2="342" stroke="#2563eb" stroke-width="2" marker-end="url(#a)"/>
+  <rect x="40" y="342" width="400" height="66" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="240" y="366" text-anchor="middle" font-size="14" font-weight="700" fill="#2563eb">Крок 4. Позначити оброблене</text>
+  <text x="240" y="386" text-anchor="middle" font-size="11.5" fill="#64748b">UPDATE outbox SET processed = true</text>
+  <text x="240" y="402" text-anchor="middle" font-size="10.5" fill="#64748b">(лише якщо крок 3 успішний)</text>
+
+  <!-- failure note -->
+  <rect x="520" y="342" width="320" height="66" rx="12" fill="#fff" stroke="#f59e0b" stroke-width="1.4"/>
+  <text x="680" y="364" text-anchor="middle" font-size="12.5" font-weight="700" fill="#b45309">Якщо search-service недоступний</text>
+  <text x="680" y="383" text-anchor="middle" font-size="10.5" fill="#64748b">запис лишається processed=false →</text>
+  <text x="680" y="399" text-anchor="middle" font-size="10.5" fill="#64748b">повтор на наступному тику (нічого не губиться)</text>
+
+  <!-- footer -->
+  <rect x="120" y="430" width="640" height="56" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.1"/>
+  <text x="440" y="452" text-anchor="middle" font-size="11.5" fill="#334155">EVENTUAL CONSISTENCY: між зміною й оновленням пошуку — затримка до одного тику.</text>
+  <text x="440" y="470" text-anchor="middle" font-size="11.5" fill="#334155">ІДЕМПОТЕНТНІСТЬ: повторна доставка (PUT за тим самим id) не псує індекс — стан той самий.</text>
+</svg>

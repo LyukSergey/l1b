@@ -1,0 +1,14 @@
+spring:
+  application:
+    name: search-service
+
+# OpenSearch (піднімається через docker-compose цього заняття).
+search:
+  opensearch:
+    host: ${SEARCH_OPENSEARCH_HOST:localhost}
+    port: ${SEARCH_OPENSEARCH_PORT:9200}
+    scheme: ${SEARCH_OPENSEARCH_SCHEME:http}
+
+server:
+  # окремий порт: catalog-service слухає 8080, search-service — 8081
+  port: ${SERVER_PORT:8081}

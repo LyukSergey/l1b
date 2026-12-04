@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!--
+      Батьківський (parent) POM заняття 3/2. Сам успадковує spring-boot-starter-parent (щоб
+      модулі отримали BOM Spring Boot), а модулям-сервісам виносить СПІЛЬНІ версії залежностей
+      (opensearch-java тощо) та спільну конфігурацію плагінів в одне місце.
+
+      packaging=pom — це НЕ застосунок, а агрегатор: збирає перелічені <modules>.
+      Збірка обох сервісів однією командою з цієї теки:  ./mvnw test   (чи package).
+    -->
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.4.13</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>com.ua</groupId>
+    <artifactId>amazonua-gz32</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+    <packaging>pom</packaging>
+    <name>amazonua-gz32</name>
+    <description>AmazonUA (заняття 3/2) — два мікросервіси: catalog-service + search-service</description>
+
+    <modules>
+        <module>catalog-service</module>
+        <module>search-service</module>
+    </modules>
+
+    <properties>
+        <java.version>21</java.version>
+        <!-- версії залежностей, яких немає в BOM Spring Boot — тримаємо тут, в одному місці -->
+        <opensearch-java.version>2.25.0</opensearch-java.version>
+        <httpcore5.version>5.3.6</httpcore5.version>
+        <opensearch-testcontainers.version>2.1.3</opensearch-testcontainers.version>
+    </properties>
+
+    <!--
+      Керування версіями: модулі оголошують ці залежності БЕЗ <version> — версію бере звідси.
+      (Версії залежностей зі складу Spring Boot — напр. web/jpa/mongodb/testcontainers — і так
+      керує BOM spring-boot-starter-parent, тож їх тут не дублюємо.)
+    -->
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>org.opensearch.client</groupId>
+                <artifactId>opensearch-java</artifactId>
+                <version>${opensearch-java.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.httpcomponents.core5</groupId>
+                <artifactId>httpcore5</artifactId>
+                <version>${httpcore5.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.opensearch</groupId>
+                <artifactId>opensearch-testcontainers</artifactId>
+                <version>${opensearch-testcontainers.version}</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <build>
+        <!--
+          pluginManagement: спільна конфігурація плагінів для модулів (вони лише ПІДКЛЮЧАЮТЬ
+          плагін без повторення налаштувань). Тут — вимкнення Testcontainers Ryuk на рівні
+          surefire (на Rancher Desktop Ryuk не монтує docker-сокет і падає).
+        -->
+        <pluginManagement>
+            <plugins>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-surefire-plugin</artifactId>
+                    <configuration>
+                        <environmentVariables>
+                            <TESTCONTAINERS_RYUK_DISABLED>true</TESTCONTAINERS_RYUK_DISABLED>
+                        </environmentVariables>
+                    </configuration>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+    </build>
+</project>
