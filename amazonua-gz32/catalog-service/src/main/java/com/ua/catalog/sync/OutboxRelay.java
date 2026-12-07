@@ -48,7 +48,7 @@ public class OutboxRelay {
      * наступного (за замовчуванням 5 секунд). Транзакція тут потрібна, щоб позначки
      * {@code processed} зберігалися; невдалі події лишаються необробленими до наступного тику.
      */
-    @Scheduled(fixedDelayString = "${outbox.relay.delay-ms:5000}")
+    @Scheduled(fixedDelayString = "${outbox.relay.delay-ms:1000}")
     @Transactional
     public void relay() {
         List<OutboxEvent> pending = outbox.findByProcessedFalseOrderByIdAsc();

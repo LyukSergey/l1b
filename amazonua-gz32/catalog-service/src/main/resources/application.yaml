@@ -3,7 +3,7 @@ spring:
     name: catalog-service
 
   datasource:
-    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/catalog}
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/amazonua}
     username: ${SPRING_DATASOURCE_USERNAME:amazonua}
     password: ${SPRING_DATASOURCE_PASSWORD:amazonua}
     driver-class-name: org.postgresql.Driver

@@ -237,6 +237,22 @@ docker compose up -d                      # Postgres + Mongo + OpenSearch
 cron доправить їх у search-service, і пошук почне їх знаходити. Повний сценарій демонстрації
 синхронізації — у [`requests.md`](./requests.md).
 
+### Клієнтська частина (UI)
+
+UI — той самий інтерфейс, що й на занятті 3/1, але налаштований на ДВА сервіси. Запити
+розводить проксі Vite (`amazonua-ui-gz32/vite.config.js`): **пошук → search-service (:8081)**,
+решта (товари, деталі, коментарі) → **catalog-service (:8080)**. У коді UI шляхи лишаються
+відносними — проксі прозоро пересилає кожен у потрібний сервіс.
+
+```bash
+cd amazonua-gz32/amazonua-ui-gz32
+npm install
+npm run dev          # http://localhost:5173 (потрібні запущені обидва сервіси)
+```
+
+Наочна демонстрація eventual consistency: змініть/додайте товар у каталозі — у пошуку він
+з'явиться (оновиться) за кілька секунд, коли cron доправить подію outbox у search-service.
+
 ### Тести (обидва модулі однією командою, через Testcontainers)
 
 ```bash
